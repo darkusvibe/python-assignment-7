@@ -1,0 +1,94 @@
+# file: iris_analysis.py
+
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+
+# Task 1: Load and Explore Dataset
+def load_dataset():
+    try:
+        iris = load_iris(as_frame=True)
+        df = iris.frame
+        df['species'] = df['target'].map(dict(enumerate(iris.target_names)))
+        return df
+    except Exception as e:
+        print(f"Error loading dataset: {e}")
+        return None
+
+def explore_dataset(df: pd.DataFrame):
+    print("\n--- Head of Dataset ---")
+    print(df.head())
+    print("\n--- Dataset Info ---")
+    print(df.info())
+    print("\n--- Missing Values ---")
+    print(df.isnull().sum())
+
+    # Clean dataset if missing values exist
+    if df.isnull().values.any():
+        df = df.dropna()
+        print("Missing values dropped.")
+    return df
+
+# Task 2: Basic Data Analysis
+def analyze_dataset(df: pd.DataFrame):
+    print("\n--- Descriptive Statistics ---")
+    print(df.describe())
+
+    print("\n--- Grouped Means by Species ---")
+    grouped = df.groupby('species').mean()
+    print(grouped)
+
+# Task 3: Data Visualization
+def visualize_dataset(df: pd.DataFrame):
+    sns.set(style="whitegrid")
+
+    # Line chart - feature means across index
+    plt.figure(figsize=(8, 5))
+    df.drop(columns=['species', 'target']).mean(axis=1).plot()
+    plt.title("Line Chart: Average Feature Value per Sample")
+    plt.xlabel("Sample Index")
+    plt.ylabel("Average Feature Value")
+    plt.show()
+
+    # Bar chart - avg petal length per species
+    plt.figure(figsize=(8, 5))
+    sns.barplot(x="species", y="petal length (cm)", data=df, ci=None, palette="Set2")
+    plt.title("Average Petal Length per Species")
+    plt.xlabel("Species")
+    plt.ylabel("Petal Length (cm)")
+    plt.show()
+
+    # Histogram - sepal length distribution
+    plt.figure(figsize=(8, 5))
+    sns.histplot(df["sepal length (cm)"], bins=20, kde=True, color="skyblue")
+    plt.title("Distribution of Sepal Length")
+    plt.xlabel("Sepal Length (cm)")
+    plt.ylabel("Frequency")
+    plt.show()
+
+    # Scatter plot - sepal vs petal length
+    plt.figure(figsize=(8, 5))
+    sns.scatterplot(
+        x="sepal length (cm)",
+        y="petal length (cm)",
+        hue="species",
+        style="species",
+        palette="Set1",
+        data=df
+    )
+    plt.title("Sepal Length vs Petal Length by Species")
+    plt.xlabel("Sepal Length (cm)")
+    plt.ylabel("Petal Length (cm)")
+    plt.legend(title="Species")
+    plt.show()
+
+def main():
+    df = load_dataset()
+    if df is not None:
+        df = explore_dataset(df)
+        analyze_dataset(df)
+        visualize_dataset(df)
+
+if __name__ == "__main__":
+    main()
